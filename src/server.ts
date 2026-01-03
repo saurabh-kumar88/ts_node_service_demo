@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import { json } from 'body-parser';
 import { errorHandler } from "./middleware/error"
 import { customResponseFormattor } from "./middleware/error"
+import { userRoutes } from './routes/user.routes';
 
 interface User {
   readonly id : number;
@@ -27,41 +28,12 @@ const users: User[] = [
 
 ];
 
+const baseUrl: string = "/api"
+
 // Get all users
-app.get('/api/users', (req: Request, res: Response) => {
-    // testcode
-    // throw new Error("test run time error!")
-    // testcode ends
-    res.json(users);
-});
+app.use(baseUrl, userRoutes) 
 
-// find user by id
-app.get('/api/users/:id', (req: Request, res: Response) => {
-  const user = users.find(u => u.id === parseInt(req.params.id));
-  if (!user) return res.status(404).json({ message: 'User not found!!' });
-  res.json(user);
-});
-
-// create new user
-app.post('/api/users', (req: Request, res: Response) => {
-  const { username, email, isSuperUser } = req.body;
-  let _isSuperUser = typeof isSuperUser === "boolean" ? isSuperUser: false
- 
-  if (!username || !email) {
-    return res.status(400).json({ message: 'Username and email are required data!' });
-  }
- 
-  const newUser: User = {
-    id: users.length + 1,
-    username: username,
-    email: email,
-    isSuperUser: _isSuperUser
-  };
- 
-  users.push(newUser);
-  res.status(201).json(newUser);
-});
-
+// Handle error 
 app.use(errorHandler)
 
 // Start Server
